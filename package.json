@@ -1,1 +1,1 @@
-{"type":"module","private":true}
+{"description":"Gasless sponsorship policy layer for the Build Gasless on Pharos Developer Challenge (Atlantic Testnet)","engines":{"node":">=20"},"name":"pharos-gasless-tool","private":true,"scripts":{"chain-info":"node src/cli.js chain-info","test":"node --test"},"type":"module","version":"0.1.0"}

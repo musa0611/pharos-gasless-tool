@@ -18,7 +18,7 @@ before the assigned address pack arrives.
 - `test/policy.test.js`, `test/sponsor.test.js` — node:test suites
   covering allow/reject paths, quota consumption and daily reset,
   replay, window expiry, broadcast success/failure, and evidence.
-  Run: `node --test` (10/10 passing as of 9 December 2026)
+  Run: `npm test` (14/14 passing as of 12 December 2026)
 - `.env.example` — variable names only; `.env` is gitignored.
 
 ## What is intentionally not built yet
