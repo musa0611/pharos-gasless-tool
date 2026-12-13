@@ -1,8 +1,9 @@
 # Pharos gasless sponsorship tool (work in progress)
 
 Reusable sponsorship policy layer for the Build Gasless on Pharos
-Developer Challenge (7–17 December 2026). Prepared 8 December 2026,
-before the assigned address pack arrives.
+Developer Challenge (7–17 December 2026). Prepared 8 December 2026;
+address pack received 9 December 2026, Step 2 sponsorship pending
+(see update at the bottom).
 
 ## What exists now
 
@@ -18,16 +19,16 @@ before the assigned address pack arrives.
 - `test/policy.test.js`, `test/sponsor.test.js` — node:test suites
   covering allow/reject paths, quota consumption and daily reset,
   replay, window expiry, broadcast success/failure, and evidence.
-  Run: `npm test` (14/14 passing as of 12 December 2026)
+  Run: `npm test` (14/14 passing, re-verified 13 December 2026)
 - `.env.example` — variable names only; `.env` is gitignored.
 
 ## What is intentionally not built yet
 
-The sponsor adapter. The official mechanism (native Pharos sponsorship
-vs ERC-4337 paymaster), assigned Account B, track, RPC/explorer, and
-evidence format must come from the address pack / official brief —
-guessing an API now risks building against the wrong interface.
-When it arrives:
+The sponsor broadcast adapter. Assigned accounts, RPC/explorer, and
+the type-0x53 envelope shape are known (see 2026-12-09 update), but
+the official PaymentContext schema and sponsorship instructions come
+with the Step 2 email — guessing them now risks building against the
+wrong interface. When Step 2 arrives:
 
 1. Implement `broadcast(request) -> { txHash }` with the official
    mechanism and pass it to `SponsorService` (evaluate → reserve →
