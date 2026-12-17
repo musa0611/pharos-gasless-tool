@@ -58,3 +58,45 @@ Testnet only. No mainnet transactions, deposits, or payments.
 - `SUBMISSION_PROOF.md` — evidence draft with public addresses;
   control/sponsored/boundary tx hashes are filled after Step 2.
 - Tests: `node --test` — 14/14 passing.
+
+## Update 2026-12-17 — Step 2 live, on-chain proof complete
+
+Track: **Preflight Guard / Monitor (SDK or CLI)**. This repo is the
+reusable deliverable: a sponsorship policy + preflight layer
+(allowlists, per-tx gas cap, daily quota, replay guard, validity
+window, read-only Atlantic chain checks, type-0x53 envelope guard)
+that decides *before signing* whether a sponsored call should be
+sent, so quota is never burned on calls the sponsor will decline or
+that will revert after approval.
+
+Step 2 proof was produced on Atlantic Testnet (chainId 688689)
+against the official `ChallengeSponsor`
+`0xfa219F1493D5ee63cEbC266327E40F0A299D431B` and `ReferenceApp`
+`0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983` with the cohort_10
+A/B/C wallets, using the official starter kit v0.20.0 katas.
+Full table with explorer links: `SUBMISSION_PROOF.md`; raw evidence
+JSON in `evidence/`.
+
+- **Control (Account B, clean):** sponsored `run(1)` succeeded,
+  gas paid by payer — tx
+  `0x7597fc61f20cd2a98bc8e3fe6af70c2341012f4c75fad4e1b3e128f6a33fe60a`.
+- **Boundary 1 — identity/call isolation (on-chain):** zero-quota
+  Account C spoof attempt declined
+  (`0x8870e28c31ac49443f485ed78b0f92ddf7753a4068b2c1217198438ce67fc00a`)
+  and Account A tamper attempt declined
+  (`0x7ce1690eeb0faa9f4e106bad64d108541ee859983105b8340738c980d9d99714`);
+  sender paid the declined gas, budgets intact. Kata verdict:
+  `allPassed: true`.
+- **Boundary 2 — revert still burns quota (on-chain):** Account A's
+  approved `run(0)` reverted but quota was spent and payer charged
+  (`0x835cd5bdfbb3326a75bea216a5ae66c3468c3a73c41d8c908ace745516a33319`),
+  while a direct self-paid call
+  (`0x091e894cbd7b334d6688aeaa44727f01548a3eee6ad6012754b969e3d1be6448`)
+  left the sponsor budget untouched and B's budget stayed
+  independent of A. Kata verdict: `allPassed: true`.
+
+Why this matters for the guard: a decline costs the sender gas and
+an approved revert costs quota, so the preflight decision (policy
+evaluate → reserve only when broadcast is justified) is exactly
+where both losses are prevented. Tests: `npm test` — 14/14 passing.
+No private keys or `.env` in this repo (secret scan passed).

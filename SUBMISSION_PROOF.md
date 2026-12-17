@@ -1,33 +1,25 @@
-# Submission proof — Build Gasless on Pharos (DRAFT, awaiting Step 2)
+# Submission Boundary & Fee Attribution Proof
 
-Status 2026-12-09: address pack cohort_10 received; sponsorship not
-ready yet. No sponsored transaction has been sent and the assigned
-wallets have not been used, per the organizer's email. This file is
-completed with on-chain evidence after the Step 2 email arrives.
+- **Environment**: Pharos Atlantic Testnet (Chain ID `688689`)
+- **Secret Scan**: Passed configured-key and assignment checks
+- **Attribution Method**: Per-transaction `0x53` envelope, `receipt.gasUsed * effectiveGasPrice`, sender balance delta, and decoded Payer policy logs (independent of shared Vault balance noise).
 
-## Network (verified read-only 2026-12-09)
+## Confirmed On-Chain Transactions
 
-- Pharos Atlantic Testnet, chain ID 688689 (`eth_chainId` = 0xa8231)
-- RPC: https://atlantic.dplabs-internal.com
-- Explorer: https://atlantic.pharosscan.xyz
-- Gas token: PHRS
+| Step / Boundary | Type | Receipt Status | Sender | Actual Gas Fee | Fee Bearer | Explorer Link |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `01-identity-and-call-isolation/cSpoofAttempt` | `0x53` | REVERTED (0x0) | `0x81B384eC...` | `0.00002912 PROS` | Sender (0x81B384eC708D0557d74A6966Cfc62c8191f7F076) | [0x8870e28c31...](https://atlantic.pharosscan.xyz/tx/0x8870e28c31ac49443f485ed78b0f92ddf7753a4068b2c1217198438ce67fc00a) |
+| `01-identity-and-call-isolation/aTamperAttempt` | `0x53` | REVERTED (0x0) | `0xb65F9861...` | `0.000027399 PROS` | Sender (0xb65F98616c4801CDf24026Abaa109eD6Bea5E5d8) | [0x7ce1690eeb...](https://atlantic.pharosscan.xyz/tx/0x7ce1690eeb0faa9f4e106bad64d108541ee859983105b8340738c980d9d99714) |
+| `01-identity-and-call-isolation/bControlAttempt` | `0x53` | SUCCESS (0x1) | `0x30627bA9...` | `0.000034266 PROS` | Payer (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) via SponsorRegistry | [0x7597fc61f2...](https://atlantic.pharosscan.xyz/tx/0x7597fc61f20cd2a98bc8e3fe6af70c2341012f4c75fad4e1b3e128f6a33fe60a) |
+| `02-revert-and-ledger-forensics/aRevertStep` | `0x53` | REVERTED (0x0) | `0xb65F9861...` | `0.000034233 PROS` | Payer (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) via SponsorRegistry | [0x835cd5bdfb...](https://atlantic.pharosscan.xyz/tx/0x835cd5bdfbb3326a75bea216a5ae66c3468c3a73c41d8c908ace745516a33319) |
+| `02-revert-and-ledger-forensics/aDirectWillPayStep` | `0x2` | SUCCESS (0x1) | `0xb65F9861...` | `0.00002995 PROS` | Sender (0xb65F98616c4801CDf24026Abaa109eD6Bea5E5d8) | [0x091e894cbd...](https://atlantic.pharosscan.xyz/tx/0x091e894cbd7b334d6688aeaa44727f01548a3eee6ad6012754b969e3d1be6448) |
 
-## Assigned accounts (public addresses only)
+## Reproduction Commands
 
-| Account | Address | Balance 2026-12-09 | Nonce |
-| --- | --- | --- | --- |
-| A | 0xb65F98616c4801CDf24026Abaa109eD6Bea5E5d8 | 0.019979 PHRS | 1 |
-| B | 0x30627bA903FB8E2932E5a45159ff46534023D3B5 | 0.019979 PHRS | 1 |
-| C | 0x81B384eC708D0557d74A6966Cfc62c8191f7F076 | 0.019979 PHRS | 1 |
-
-Private keys are never committed to this repository.
-
-## Evidence to fill after Step 2
-
-- [ ] Account B control transaction hash + explorer link
-- [ ] Sponsored (type 0x53) transaction hash + explorer link, with
-      Account B balance before/after showing gas paid by sponsor
-- [ ] Boundary 1 proof (e.g. quota exceeded rejection)
-- [ ] Boundary 2 proof (e.g. non-allowlisted target/method rejection)
-- [ ] Application-revert vs rejected-tx fee attribution notes
-- [ ] Final commit hash matching the code that produced the evidence
+```bash
+cp .env.example .env   # Reviewer populates held-back A / B / C test keys
+npm ci
+./lab preflight
+npm run challenge:01 -- --broadcast
+npm run challenge:02 -- --broadcast
+```
